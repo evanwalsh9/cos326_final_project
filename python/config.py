@@ -54,7 +54,7 @@ ALL_CHORD_SHAPES = {
 
 # The ones actually in use. Add a suffix here to turn it on, e.g.
 # ("", "m", "7"). Order only matters for tie-breaking.
-ENABLED_CHORDS = ("", "m", "5", "7", "maj7", "m7")
+ENABLED_CHORDS = ("", "m", "maj7", "m7", "5", "7")
 
 # Full chord-label aliases. The target must describe the same pitch classes.
 # These are useful when a reference uses a name the live detector cannot

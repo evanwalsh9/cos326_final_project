@@ -14,22 +14,10 @@ let create (key : Music.key) : t =
     let silent = List.filter (fun p -> not (List.mem p notes)) all_notes in
     F.ands (List.map (fun p -> F.not (sounding p)) silent) in
   let tonic = key.Music.tonic in
-  let other_mode =
-    match key.Music.mode with
-    | Music.Major -> Music.Minor
-    | Music.Minor -> Music.Major in
-  let parallel = { key with Music.mode = other_mode } in
   let harmonic_minor =
     match key.Music.mode with
     | Music.Minor -> [ List.map (Music.Pc.add tonic) [ 0; 2; 3; 5; 7; 8; 11 ] ]
     | Music.Major -> [] in
-  let non_tonic = List.filter (fun r -> r <> tonic) (Music.scale key) in
-  let secondary_dominants =
-    List.map
-      (fun r ->
-        let d = Music.Pc.add r 7 in
-        List.map (Music.Pc.add d) [ 0; 4; 7; 10 ])
-      non_tonic in
 
   (* create two solvers:
       - solver: represents Theorem 1, checking to see if the active note is not outside
@@ -38,7 +26,7 @@ let create (key : Music.key) : t =
         or an allowed outside chord (secondary dominants + parallel modes)
   *)
   let contexts =
-    Music.scale key :: Music.scale parallel :: harmonic_minor @ secondary_dominants in
+    Music.scale key :: harmonic_minor in
   { solver = F.solver (List.map (fun p -> F.not (sounding p)) outside_key);
     chord_solver = F.solver [ F.ors (List.map only contexts) ] }
 

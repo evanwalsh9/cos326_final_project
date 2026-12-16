@@ -4,12 +4,16 @@ import sounddevice as sd
 import queue
 from chord_detector import ChordDetector
 from collections import Counter
+from config import NOTES
 import re
 import numpy as np
 
 FMIN, FMAX = 70.0, 1600.0       # guitar frequency range
 
 audio_queue = queue.Queue()
+
+def display_name(chord):
+    return chord + "maj" if chord in NOTES else chord
 
 NOTE_PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 QUALITY = {  # suffix -> semitone offsets from the root
@@ -160,7 +164,7 @@ def main():
             if pcs:
                 line = f"{t:.3f} " + " ".join(map(str, pcs))
                 if len(pcs) > 1:              
-                    line += f" {chord}"
+                    line += f" {display_name(chord)}"
                 sys.stdout.write(line + "\n")
                 sys.stdout.flush()
 
