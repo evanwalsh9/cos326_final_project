@@ -1,7 +1,6 @@
 import argparse
 import sys
 import sounddevice as sd
-import librosa
 import queue
 from chord_detector import ChordDetector
 from collections import Counter
@@ -109,48 +108,6 @@ def pitch_classes(x, SR, rel=None, max_cents=40, noise_gate=0.01, clarity=0.8,
     if abs(100 * (midi - r)) > max_cents:
         return []
     return [int(r) % 12]
-
-def detect_chords(x, SR, hop_seconds=0.05, smooth_frames=5, min_seconds=0.15,
-                  min_match=None, window=8192):
-    det = ChordDetector(sample_rate=SR, window=window)
-    if min_match is not None:
-        det.min_match = min_match
-    hop = max(1, int(hop_seconds * SR))
-    duration = len(x) / SR
-
-    labels, centers = [], []
-    for i in range(0, len(x) - hop + 1, hop):
-        labels.append(det.detect(x[i:i + hop]) or "N")
-        centers.append((i + hop - det.window / 2) / SR)
-    if not labels:
-        return [(0.0, duration, "N")]
-
-
-    half = smooth_frames // 2
-    smooth = [Counter(labels[max(0, k - half):k + half + 1]).most_common(1)[0][0]
-              for k in range(len(labels))]
-    chords = []
-    for k, name in enumerate(smooth):
-        if chords and chords[-1][2] == name:
-            continue
-        start = 0.0 if not chords else max(0.0, centers[k] - hop_seconds / 2)
-        if chords:
-            chords[-1][1] = start
-        chords.append([start, 0.0, name])
-    chords[-1][1] = duration
-
-    cleaned = []
-    for a, b, n in chords:
-        if b <= a:
-            continue
-        if cleaned and (b - a < min_seconds or cleaned[-1][2] == n):
-            cleaned[-1][1] = b
-        else:
-            cleaned.append([a, b, n])
-    if len(cleaned) > 1 and cleaned[0][1] - cleaned[0][0] < min_seconds:
-        cleaned[1][0] = 0.0                      
-        cleaned.pop(0)
-    return [(a, b, n) for a, b, n in cleaned]
 
 def main():
     ap = argparse.ArgumentParser()
